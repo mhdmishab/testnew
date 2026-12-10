@@ -1,15 +1,15 @@
 {
   "name": "Unlock",
   "short_name": "Unlock",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/testnew/",
+  "scope": "/testnew/",
   "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#242427",
   "theme_color": "#242427",
   "icons": [
-    { "src": "icon.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable" }
+    { "src": "/testnew/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/testnew/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/testnew/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
