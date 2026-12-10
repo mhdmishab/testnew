@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href='data:application/manifest+json,{"name":"Unlock","short_name":"Unlock","start_url":".","scope":".","display":"fullscreen","orientation":"portrait","background_color":"%23242427","theme_color":"%23242427","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%2296%22 fill=%22%23242427%22/%3E%3Cpath d=%22M256 120a76 76 0 0 0-76 76v40h-20a28 28 0 0 0-28 28v124a28 28 0 0 0 28 28h192a28 28 0 0 0 28-28V264a28 28 0 0 0-28-28h-20v-40a76 76 0 0 0-76-76Zm44 116h-88v-40a44 44 0 0 1 88 0Z%22 fill=%22%23e9e9ec%22/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}'>
-<link rel="apple-touch-icon" href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%2296%22 fill=%22%23242427%22/%3E%3Cpath d=%22M256 120a76 76 0 0 0-76 76v40h-20a28 28 0 0 0-28 28v124a28 28 0 0 0 28 28h192a28 28 0 0 0 28-28V264a28 28 0 0 0-28-28h-20v-40a76 76 0 0 0-76-76Zm44 116h-88v-40a44 44 0 0 1 88 0Z%22 fill=%22%23e9e9ec%22/%3E%3C/svg%3E'>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>Unlock</title>
 <style>
   :root{--g1:#3a3a3d;--g2:#242427;}
@@ -19,11 +19,10 @@
   .screen.on{display:flex;}
   #lock{flex-direction:column;align-items:center;
     background:radial-gradient(130% 100% at 50% 0%,var(--g1),var(--g2));padding:env(safe-area-inset-top) 0 0;}
-  #lock .top{width:100%;padding:16px 20px 0;font-size:15px;color:#cfcfd2;}
-  #lock .lock-ico{margin-top:14px;font-size:26px;opacity:.9;}
+  #lock .lock-ico{margin-top:28px;font-size:26px;opacity:.9;}
   #lock .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;}
   .sim{display:flex;align-items:center;gap:8px;font-size:18px;color:#e9e9ec;}
-  .dots{display:flex;gap:16px;}
+  .dots{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:260px;}
   .dot{width:11px;height:11px;border-radius:50%;border:1.6px solid #cfcfd2;transition:.12s;}
   .dot.f{background:#fff;border-color:#fff;}
   .msg{height:15px;font-size:13px;color:#e6a9a9;opacity:0;transition:opacity .3s;}
@@ -44,10 +43,11 @@
   #home img{width:100%;height:100%;object-fit:cover;}
   .corner{position:fixed;top:0;width:90px;height:90px;z-index:50;}
   .corner.l{left:0;} .corner.r{right:0;}
+  body.in-setup .corner{pointer-events:none;}
   #setup{background:#f4f5f7;color:#1f2a37;flex-direction:column;overflow:hidden;}
   #setup .bar{display:flex;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
-    background:#fff;border-bottom:1px solid #e5e7eb;font-size:18px;}
-  #setup .bar .bk{font-size:22px;padding:4px 8px;cursor:pointer;}
+    background:#fff;border-bottom:1px solid #e5e7eb;font-size:18px;position:relative;z-index:70;}
+  #setup .bar .bk{font-size:24px;padding:6px 12px;cursor:pointer;}
   #setup .body{flex:1;overflow:auto;padding:18px 18px 40px;}
   h2{color:#2b5278;font-weight:700;margin:6px 0 16px;}
   h3{color:#3b6a92;font-weight:600;margin:24px 0 10px;}
@@ -57,9 +57,6 @@
   .stepper{display:flex;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;}
   .stepper button{width:40px;height:44px;border:none;background:#f3f4f6;font-size:22px;color:#2b5278;}
   .stepper input{width:46px;height:44px;border:none;text-align:center;font-size:20px;color:#1f2a37;background:#fff;}
-  .seg{display:flex;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;}
-  .seg button{width:52px;height:44px;border:none;background:#fff;font-size:17px;color:#6b7280;}
-  .seg button.on{background:#2b5278;color:#fff;}
   .up{display:block;background:#fff;border:1px dashed #c3ccd6;border-radius:12px;padding:16px;margin-bottom:12px;
     color:#3b6a92;font-size:15px;text-align:left;}
   .up.loaded{border-style:solid;border-color:#7aa7c7;}
@@ -67,20 +64,23 @@
   .logwrap{background:#fff;border-radius:12px;padding:6px 6px 10px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
   .logrow{display:flex;align-items:center;gap:10px;padding:11px 10px;border-bottom:1px solid #f0f1f3;}
   .logrow:last-child{border-bottom:none;}
-  .logrow .tag{font-size:12px;color:#6b7280;min-width:52px;}
+  .logrow .tag{font-size:12px;color:#6b7280;min-width:48px;}
   .logrow .pin{flex:1;font-size:20px;letter-spacing:3px;font-weight:600;font-variant-numeric:tabular-nums;}
-  .logrow .star{color:#e0a400;}
   .cp{border:none;background:#eef3f8;color:#2b5278;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;}
   .cp:active{background:#d7e3ee;}
   .empty{padding:18px 10px;color:#9aa3ad;font-size:14px;}
   .reset{margin-top:12px;width:100%;padding:13px;border:none;border-radius:12px;background:#fde8e8;color:#b02626;
     font-size:15px;font-weight:700;}
+  .note{background:#eef4fa;border:1px solid #cfe0ee;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5;color:#2f455c;}
+  .note b{color:#2b5278;}
+  .note ol{margin:8px 0 0;padding-left:20px;}
+  .note li{margin-bottom:5px;}
+  .note .exit{margin-top:8px;font-size:13px;color:#5a6b7d;}
 </style>
 </head>
 <body>
 
 <div id="lock" class="screen on">
-  <div class="top">SIM card locked</div>
   <div class="lock-ico">🔒</div>
   <div class="mid">
     <div class="sim">👤 SIM 1</div>
@@ -112,17 +112,8 @@
     <h2>Setup UNLOCK</h2>
     <div class="row">
       <div><div class="t">Unlock Screen</div><div class="s">Which try unlocks the screen</div></div>
-      <div class="stepper"><button data-step="unlock" data-dir="-1">−</button>
-        <input id="unlockVal" readonly><button data-step="unlock" data-dir="1">+</button></div>
-    </div>
-    <div class="row">
-      <div><div class="t">Show Entry Attempt</div><div class="s">Which attempt N* is the target</div></div>
-      <div class="stepper"><button data-step="show" data-dir="-1">−</button>
-        <input id="showVal" readonly><button data-step="show" data-dir="1">+</button></div>
-    </div>
-    <div class="row">
-      <div><div class="t">PIN Length</div><div class="s">Number of dots shown</div></div>
-      <div class="seg"><button data-len="4">4</button><button data-len="6">6</button></div>
+      <div class="stepper"><button data-dir="-1">−</button>
+        <input id="unlockVal" readonly><button data-dir="1">+</button></div>
     </div>
     <h3>Upload Desktop Images</h3>
     <label class="up" id="up1">Image Nº 1 — tap to load<input type="file" accept="image/*" id="file1"></label>
@@ -130,6 +121,16 @@
     <h3>Captured Entries</h3>
     <div class="logwrap" id="logwrap"></div>
     <button class="reset" id="resetLog">Reset entries</button>
+    <h3>Hide the nav buttons</h3>
+    <div class="note">
+      A web app can't hide Android's buttons on its own. Use <b>Screen Pinning</b> — it's built into Android for exactly this:
+      <ol>
+        <li>Settings → <b>Security</b> → turn on <b>Screen pinning</b> (enable "ask PIN before unpinning" too).</li>
+        <li>Open this app, tap <b>Recents</b> (▢), tap the app's icon at the top → <b>Pin</b>.</li>
+        <li>The nav buttons are now locked while you perform.</li>
+      </ol>
+      <div class="exit">To exit: hold <b>Back + Recents</b> together (or swipe up and hold on gesture nav). Also install this via Chrome ⋮ → <b>Add to Home screen</b> to drop the browser bar.</div>
+    </div>
   </div>
 </div>
 
@@ -144,18 +145,21 @@ const LS = {
   getLog(){ try{return JSON.parse(localStorage.getItem('log')||'[]');}catch(e){return[];} },
   setLog(v){ this.set('log',JSON.stringify(v)); }
 };
-let unlockAt=LS.getN('unlockAt',2), showAt=LS.getN('showAt',2), pinLen=LS.getN('pinLen',4);
+let unlockAt=LS.getN('unlockAt',2);
 let attempt=0, pin='';
+const MIN=4;
 const screens={lock:$('#lock'),home:$('#home'),setup:$('#setup')};
-function show(n){ for(const k in screens) screens[k].classList.toggle('on',k===n); }
-function renderDots(){ let h=''; for(let i=0;i<pinLen;i++) h+=`<div class="dot ${i<pin.length?'f':''}"></div>`; $('#dots').innerHTML=h; }
+function show(n){ for(const k in screens) screens[k].classList.toggle('on',k===n);
+  document.body.classList.toggle('in-setup', n==='setup'); }
+function renderDots(){ const n=Math.max(MIN,pin.length); let h='';
+  for(let i=0;i<n;i++) h+=`<div class="dot ${i<pin.length?'f':''}"></div>`; $('#dots').innerHTML=h; }
 renderDots();
 function flashMsg(){ const m=$('#msg'); m.classList.add('show'); setTimeout(()=>m.classList.remove('show'),1100); }
-document.querySelectorAll('[data-d]').forEach(k=>k.addEventListener('click',()=>{ if(pin.length>=pinLen) return; pin+=k.dataset.d; renderDots(); }));
+document.querySelectorAll('[data-d]').forEach(k=>k.addEventListener('click',()=>{ pin+=k.dataset.d; renderDots(); }));
 $('#del').addEventListener('click',()=>{pin=pin.slice(0,-1);renderDots();});
 $('#ok').addEventListener('click',submit);
 function submit(){
-  if(!pin.length) return;
+  if(pin.length<MIN) return;
   attempt++;
   const log=LS.getLog(); log.push({try:attempt,pin,time:Date.now()}); LS.setLog(log);
   if(attempt===unlockAt){ pin=''; renderDots(); openHome(); }
@@ -175,22 +179,15 @@ tripleTap($('#cornerR'),exitApp);
 function exitApp(){ attempt=0; pin=''; renderDots(); try{window.close();}catch(e){} if(screens.home.classList.contains('on')) show('lock'); else openHome(); }
 $('#back').addEventListener('click',()=>{ attempt=0; pin=''; renderDots(); show('lock'); });
 function loadSetup(){
-  $('#unlockVal').value=unlockAt; $('#showVal').value=showAt;
-  document.querySelectorAll('[data-len]').forEach(b=>b.classList.toggle('on',+b.dataset.len===pinLen));
+  $('#unlockVal').value=unlockAt;
   $('#up1').classList.toggle('loaded',!!localStorage.getItem('img1'));
   $('#up1').firstChild.textContent=localStorage.getItem('img1')?'Image Nº 1 is loaded':'Image Nº 1 — tap to load';
   $('#up2').classList.toggle('loaded',!!localStorage.getItem('img2'));
   $('#up2').firstChild.textContent=localStorage.getItem('img2')?'Image Nº 2 is loaded':'Image Nº 2 — tap to load';
   renderLog();
 }
-document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{
-  const d=+b.dataset.dir;
-  if(b.dataset.step==='unlock'){ unlockAt=Math.max(1,unlockAt+d); LS.set('unlockAt',unlockAt); $('#unlockVal').value=unlockAt; }
-  else { showAt=Math.max(1,showAt+d); LS.set('showAt',showAt); $('#showVal').value=showAt; renderLog(); }
-}));
-document.querySelectorAll('[data-len]').forEach(b=>b.addEventListener('click',()=>{
-  pinLen=+b.dataset.len; LS.set('pinLen',pinLen); pin=''; renderDots();
-  document.querySelectorAll('[data-len]').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>{
+  unlockAt=Math.max(1,unlockAt+(+b.dataset.dir)); LS.set('unlockAt',unlockAt); $('#unlockVal').value=unlockAt;
 }));
 function handleFile(file,key,after){
   const r=new FileReader();
@@ -207,7 +204,7 @@ $('#file2').addEventListener('change',e=>{ if(e.target.files[0]) handleFile(e.ta
 function renderLog(){
   const log=LS.getLog(); const w=$('#logwrap');
   if(!log.length){ w.innerHTML='<div class="empty">No entries captured yet.</div>'; return; }
-  w.innerHTML=log.map((e,i)=>`<div class="logrow"><span class="tag">Try ${e.try} ${e.try===showAt?'<span class="star">★</span>':''}</span><span class="pin">${e.pin}</span><button class="cp" data-i="${i}">Copy</button></div>`).join('');
+  w.innerHTML=log.map((e,i)=>`<div class="logrow"><span class="tag">Try ${e.try}</span><span class="pin">${e.pin}</span><button class="cp" data-i="${i}">Copy</button></div>`).join('');
   w.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',()=>{
     const p=LS.getLog()[+b.dataset.i].pin;
     navigator.clipboard?.writeText(p).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',900);}).catch(()=>{b.textContent=p;});
@@ -215,6 +212,7 @@ function renderLog(){
 }
 $('#resetLog').addEventListener('click',()=>{ LS.setLog([]); attempt=0; renderLog(); });
 document.addEventListener('contextmenu',e=>e.preventDefault());
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
