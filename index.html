@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#2a2a2d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,28 +13,35 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
-    font-family:-apple-system,"Segoe UI",Roboto,"Samsung Sans",sans-serif;background:#101114;color:#fff;}
+    font-family:-apple-system,"Segoe UI",Roboto,"Samsung Sans",sans-serif;background:#2a2a2d;color:#fff;}
   .screen{position:fixed;inset:0;display:none;}
   .screen.on{display:flex;}
 
-  /* LOCK — One UI style */
-  #lock{flex-direction:column;align-items:center;background:#101114;
+  /* LOCK — One UI "Enter PIN" */
+  #lock{flex-direction:column;align-items:center;justify-content:flex-end;
+    background:linear-gradient(180deg,#303033 0%,#262628 100%);
     padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom)) 0;}
-  .clock{margin-top:62px;text-align:center;}
-  .clock .time{font-size:70px;font-weight:300;letter-spacing:1px;line-height:1;}
-  .clock .date{margin-top:10px;font-size:16px;font-weight:400;color:#e3e3e6;}
-  #lock .mid{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;}
-  .dots{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:280px;margin-bottom:30px;min-height:14px;}
-  .dot{width:12px;height:12px;border-radius:50%;background:#6a6b70;transition:.12s;}
+  .title{font-size:19px;font-weight:600;color:#f1f1f3;margin-bottom:6px;}
+  .sub{font-size:13px;color:#b4b4b9;margin-bottom:18px;}
+  .dots{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:280px;margin-bottom:24px;min-height:12px;}
+  .dot{width:11px;height:11px;border-radius:50%;background:#78787d;transition:.12s;}
   .dot.f{background:#fff;}
   .shake{animation:sh .35s;}
   @keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}60%{transform:translateX(8px)}}
-  .pad{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:360px;padding:0 28px;gap:10px 18px;}
-  .key{height:70px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:400;border-radius:50%;}
-  .key.num:active{background:rgba(255,255,255,.14);}
-  .key.act{font-size:24px;color:#fff;}
-  .key.act:active{opacity:.5;}
-  .emg{margin-top:26px;margin-bottom:18px;font-size:15px;font-weight:600;color:#fff;padding:10px 20px;}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:340px;padding:0 30px;gap:16px 24px;}
+  .cell{display:flex;align-items:center;justify-content:center;height:66px;}
+  .key{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.10);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;}
+  .key:active{background:rgba(255,255,255,.22);}
+  .key .n{font-size:27px;font-weight:400;color:#f1f1f3;}
+  .key .l{font-size:9px;letter-spacing:1px;color:#a9a9ae;margin-top:3px;}
+  .del{width:52px;height:52px;border-radius:50%;background:#5b6b86;display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .del:active{opacity:.6;}
+  .ok{font-size:18px;color:#cfcfd4;font-weight:500;}
+  .ok.on{color:#fff;}
+  .ok:active{opacity:.6;}
+  .emg{margin-top:22px;margin-bottom:16px;font-size:14px;font-weight:600;color:#e3e3e6;
+    background:rgba(255,255,255,.10);padding:11px 24px;border-radius:24px;}
 
   #home{background:#000;align-items:center;justify-content:center;}
   #home img{width:100%;height:100%;object-fit:cover;}
@@ -77,28 +84,24 @@
 <body>
 
 <div id="lock" class="screen on">
-  <div class="clock">
-    <div class="time" id="clkTime">00:00</div>
-    <div class="date" id="clkDate">Mon, 1 January</div>
+  <div class="title">Enter PIN</div>
+  <div class="sub">Your PIN contains at least 4 digits.</div>
+  <div class="dots" id="dots"></div>
+  <div class="pad">
+    <div class="cell"><div class="key" data-d="1"><span class="n">1</span></div></div>
+    <div class="cell"><div class="key" data-d="2"><span class="n">2</span><span class="l">ABC</span></div></div>
+    <div class="cell"><div class="key" data-d="3"><span class="n">3</span><span class="l">DEF</span></div></div>
+    <div class="cell"><div class="key" data-d="4"><span class="n">4</span><span class="l">GHI</span></div></div>
+    <div class="cell"><div class="key" data-d="5"><span class="n">5</span><span class="l">JKL</span></div></div>
+    <div class="cell"><div class="key" data-d="6"><span class="n">6</span><span class="l">MNO</span></div></div>
+    <div class="cell"><div class="key" data-d="7"><span class="n">7</span><span class="l">PQRS</span></div></div>
+    <div class="cell"><div class="key" data-d="8"><span class="n">8</span><span class="l">TUV</span></div></div>
+    <div class="cell"><div class="key" data-d="9"><span class="n">9</span><span class="l">WXYZ</span></div></div>
+    <div class="cell"><div class="del" id="del">⌫</div></div>
+    <div class="cell"><div class="key" data-d="0"><span class="n">0</span></div></div>
+    <div class="cell"><div class="ok" id="ok">OK</div></div>
   </div>
-  <div class="mid">
-    <div class="dots" id="dots"></div>
-    <div class="pad">
-      <div class="key num" data-d="1">1</div>
-      <div class="key num" data-d="2">2</div>
-      <div class="key num" data-d="3">3</div>
-      <div class="key num" data-d="4">4</div>
-      <div class="key num" data-d="5">5</div>
-      <div class="key num" data-d="6">6</div>
-      <div class="key num" data-d="7">7</div>
-      <div class="key num" data-d="8">8</div>
-      <div class="key num" data-d="9">9</div>
-      <div class="key act" id="del">⌫</div>
-      <div class="key num" data-d="0">0</div>
-      <div class="key act" id="ok">⏎</div>
-    </div>
-    <div class="emg">Emergency call</div>
-  </div>
+  <div class="emg">Emergency call</div>
 </div>
 
 <div id="home" class="screen"><img id="homeImg" alt=""></div>
@@ -122,11 +125,11 @@
     <div class="note">
       A web app can't hide Android's buttons on its own. Use <b>Screen Pinning</b>:
       <ol>
-        <li>Settings → <b>Security</b> → turn on <b>Screen pinning</b> (enable "ask PIN before unpinning" too).</li>
+        <li>Settings → <b>Security</b> → turn on <b>Screen pinning</b>.</li>
         <li>Open this app, tap <b>Recents</b> (▢), tap the app's icon → <b>Pin</b>.</li>
         <li>Nav buttons are now locked while you perform.</li>
       </ol>
-      <div class="exit">To exit: hold <b>Back + Recents</b> together (or swipe up and hold on gesture nav). Install via Chrome ⋮ → <b>Add to Home screen</b> to drop the browser bar.</div>
+      <div class="exit">To exit pinning: hold <b>Back + Recents</b> together, or swipe up and hold on gesture nav.</div>
     </div>
   </div>
 </div>
@@ -145,21 +148,12 @@ const LS = {
 let unlockAt=LS.getN('unlockAt',2);
 let attempt=0, pin='';
 const MIN=4;
-
-/* live clock */
-function tick(){
-  const d=new Date();
-  const hh=String(d.getHours()).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0');
-  $('#clkTime').textContent=hh+':'+mm;
-  $('#clkDate').textContent=d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long'});
-}
-tick(); setInterval(tick,10000);
-
 const screens={lock:$('#lock'),home:$('#home'),setup:$('#setup')};
 function show(n){ for(const k in screens) screens[k].classList.toggle('on',k===n);
   document.body.classList.toggle('in-setup', n==='setup'); }
 function renderDots(){ const n=Math.max(MIN,pin.length); let h='';
-  for(let i=0;i<n;i++) h+=`<div class="dot ${i<pin.length?'f':''}"></div>`; $('#dots').innerHTML=h; }
+  for(let i=0;i<n;i++) h+=`<div class="dot ${i<pin.length?'f':''}"></div>`; $('#dots').innerHTML=h;
+  $('#ok').classList.toggle('on', pin.length>=MIN); }
 renderDots();
 document.querySelectorAll('[data-d]').forEach(k=>k.addEventListener('click',()=>{ pin+=k.dataset.d; renderDots(); }));
 $('#del').addEventListener('click',()=>{pin=pin.slice(0,-1);renderDots();});
