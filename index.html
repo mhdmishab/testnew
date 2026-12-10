@@ -17,7 +17,6 @@
   .screen{position:fixed;inset:0;display:none;}
   .screen.on{display:flex;}
 
-  /* LOCK — One UI "Enter PIN" */
   #lock{flex-direction:column;align-items:center;justify-content:flex-end;
     background:linear-gradient(180deg,#303033 0%,#262628 100%);
     padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom)) 0;}
@@ -43,8 +42,15 @@
   .emg{margin-top:22px;margin-bottom:16px;font-size:14px;font-weight:600;color:#e3e3e6;
     background:rgba(255,255,255,.10);padding:11px 24px;border-radius:24px;}
 
-  #home{background:#000;align-items:center;justify-content:center;}
-  #home img{width:100%;height:100%;object-fit:cover;}
+  /* HOME — wallpapers framed inside status/nav bars */
+  #home{background:#000;overflow:hidden;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);}
+  #track{display:flex;width:200%;height:100%;transition:transform .3s ease;}
+  #track .pg{width:50%;height:100%;flex:0 0 50%;}
+  #track .pg img{width:100%;height:100%;object-fit:cover;display:block;}
 
   .corner{position:fixed;top:0;width:90px;height:90px;z-index:50;}
   .corner.l{left:0;} .corner.r{right:0;}
@@ -104,7 +110,12 @@
   <div class="emg">Emergency call</div>
 </div>
 
-<div id="home" class="screen"><img id="homeImg" alt=""></div>
+<div id="home" class="screen">
+  <div id="track">
+    <div class="pg"><img id="img1El" alt=""></div>
+    <div class="pg"><img id="img2El" alt=""></div>
+  </div>
+</div>
 
 <div id="setup" class="screen">
   <div class="bar"><span class="bk" id="back">←</span><span>Setup</span></div>
@@ -165,14 +176,33 @@ function submit(){
   if(attempt===unlockAt){ pin=''; renderDots(); openHome(); }
   else { const m=$('#dots'); m.classList.add('shake'); setTimeout(()=>m.classList.remove('shake'),350); pin=''; renderDots(); }
 }
-let homeIdx=1;
+let page=0;
 function openHome(){
-  const img=localStorage.getItem('img'+homeIdx)||localStorage.getItem('img1')||'';
-  const el=$('#homeImg');
-  if(img){ el.src=img; el.style.display=''; } else { el.removeAttribute('src'); el.style.display='none'; }
+  const i1=localStorage.getItem('img1')||'';
+  const i2=localStorage.getItem('img2')||'';
+  const e1=$('#img1El'), e2=$('#img2El');
+  if(i1){ e1.src=i1; } else { e1.removeAttribute('src'); }
+  if(i2){ e2.src=i2; } else { e2.removeAttribute('src'); }
+  page=0; setPage(false);
   show('home');
 }
-$('#home').addEventListener('click',()=>{ const o=homeIdx===1?2:1; if(localStorage.getItem('img'+o)){ homeIdx=o; openHome(); } });
+function setPage(animate){
+  const t=$('#track');
+  t.style.transition = animate ? 'transform .3s ease' : 'none';
+  t.style.transform = 'translateX('+(page*-50)+'%)';
+}
+let sx=0, sy=0, swiping=false;
+const home=$('#home');
+home.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; swiping=true; },{passive:true});
+home.addEventListener('touchend',e=>{
+  if(!swiping) return; swiping=false;
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){
+    const has2=!!localStorage.getItem('img2');
+    if(dx<0 && page===0 && has2){ page=1; setPage(true); }
+    else if(dx>0 && page===1){ page=0; setPage(true); }
+  }
+},{passive:true});
 function tripleTap(el,fn){ let c=0,t=0; el.addEventListener('click',e=>{ e.stopPropagation(); const now=Date.now(); c=(now-t<600)?c+1:1; t=now; if(c>=3){c=0;fn();} }); }
 tripleTap($('#cornerL'),()=>{ loadSetup(); show('setup'); });
 tripleTap($('#cornerR'),exitApp);
@@ -192,10 +222,10 @@ document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()
 function handleFile(file,key,after){
   const r=new FileReader();
   r.onload=e=>{ const img=new Image(); img.onload=()=>{
-    const max=1200, sc=Math.min(1,max/Math.max(img.width,img.height));
+    const max=1600, sc=Math.min(1,max/Math.max(img.width,img.height));
     const c=document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    LS.set(key,c.toDataURL('image/jpeg',0.82)); after();
+    LS.set(key,c.toDataURL('image/jpeg',0.85)); after();
   }; img.src=e.target.result; };
   r.readAsDataURL(file);
 }
